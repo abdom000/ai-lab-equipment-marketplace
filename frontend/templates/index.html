@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Lab Equipment Marketplace{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">University Microservices Demo</p>
+    <h1>AI-Powered Lab Equipment Booking Marketplace</h1>
+    <p class="lead">
+      A FastAPI and Jinja2 frontend for demonstrating the current backend through
+      the API Gateway.
+    </p>
+    <p class="architecture-note">Frontend -> API Gateway -> Microservices -> PostgreSQL databases</p>
+  </div>
+  <aside class="panel compact-panel">
+    <span class="label">API Gateway</span>
+    <strong>{{ api_base_url }}</strong>
+    {% if health_error %}
+      <p class="alert error">{{ health_error }}</p>
+    {% else %}
+      <p class="alert success">Gateway is available.</p>
+      <pre>{{ health }}</pre>
+    {% endif %}
+  </aside>
+</section>
+
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Runtime Map</p>
+      <h2>Services</h2>
+    </div>
+  </div>
+  <div class="grid cards-3">
+    {% for name, port, purpose in services %}
+      <article class="card service-card">
+        <div class="record-top">
+          <h3>{{ name }}</h3>
+          <span class="badge neutral">:{{ port }}</span>
+        </div>
+        <p>{{ purpose }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Presentation Path</p>
+      <h2>Quick Demo Flow</h2>
+    </div>
+  </div>
+  <ol class="flow-list">
+    <li>Register or log in and load the current user profile.</li>
+    <li>Create equipment, then search or filter the catalog.</li>
+    <li>Create a booking and try an overlapping request to show conflict detection.</li>
+    <li>Approve, reject, or complete bookings from the admin page.</li>
+    <li>Create notification records and mark them sent or failed.</li>
+    <li>Ask the assistant a project question and show the source filenames.</li>
+  </ol>
+</section>
+{% endblock %}

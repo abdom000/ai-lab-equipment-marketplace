@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Bookings | Lab Equipment Marketplace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Booking Service</p>
+    <h1>Bookings</h1>
+    <p class="muted">Bookings are created as pending. The backend blocks overlapping pending or approved bookings for the same equipment.</p>
+  </div>
+</div>
+
+{% if error %}<p class="alert error">{{ error }}</p>{% endif %}
+
+<section class="grid two-panels">
+  <form class="panel" method="get" action="/bookings">
+    <h2>Filter Bookings</h2>
+    <div class="two-col">
+      <label>User ID<input type="number" name="user_id" min="1" value="{{ selected_user_id }}"></label>
+      <label>Equipment ID<input type="number" name="equipment_id" min="1" value="{{ selected_equipment_id }}"></label>
+    </div>
+    <label>Status
+      <select name="status">
+        <option value="">Any status</option>
+        {% for item_status in statuses %}
+          <option value="{{ item_status }}" {% if selected_status == item_status %}selected{% endif %}>{{ item_status }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="button-row">
+      <button type="submit">Apply</button>
+      <a class="button secondary" href="/bookings">Reset</a>
+    </div>
+  </form>
+
+  <form class="panel" method="post" action="/bookings">
+    <h2>Create Booking</h2>
+    <div class="two-col">
+      <label>User ID<input type="number" name="user_id" min="1" required value="1"></label>
+      <label>Equipment ID<input type="number" name="equipment_id" min="1" required value="1"></label>
+    </div>
+    <div class="two-col">
+      <label>Start time<input type="datetime-local" name="start_time" required value="2026-06-10T10:00"></label>
+      <label>End time<input type="datetime-local" name="end_time" required value="2026-06-10T12:00"></label>
+    </div>
+    <label>Purpose<textarea name="purpose">PCR experiment</textarea></label>
+    <button type="submit">Create Booking</button>
+  </form>
+</section>
+
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Booking Records</p>
+      <h2>Current Bookings</h2>
+    </div>
+  </div>
+
+  {% if bookings %}
+    <div class="table-wrap panel flush-panel">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Equipment</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Purpose</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in bookings %}
+            <tr>
+              <td>{{ booking.id }}</td>
+              <td>{{ booking.user_id }}</td>
+              <td>{{ booking.equipment_id }}</td>
+              <td>{{ booking.start_time }}<br>{{ booking.end_time }}</td>
+              <td><span class="badge status-{{ booking.status }}">{{ booking.status }}</span></td>
+              <td>{{ booking.purpose or "None" }}</td>
+              <td>
+                {% if booking.status in ["pending", "approved"] %}
+                  <form method="post" action="/bookings/{{ booking.id }}/cancel">
+                    <button class="secondary" type="submit">Cancel</button>
+                  </form>
+                {% else %}
+                  <span class="muted">No action</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-state">No bookings matched the current filters.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Assistant | Lab Equipment Marketplace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">AI Assistant Service</p>
+    <h1>Knowledge Assistant</h1>
+    <p class="muted">This assistant answers from local Markdown knowledge files. It does not use OpenAI/Ollama yet.</p>
+  </div>
+</div>
+
+{% if error %}<p class="alert error">{{ error }}</p>{% endif %}
+
+<section class="split">
+  <form class="panel" method="post" action="/assistant">
+    <h2>Ask Assistant</h2>
+    <label>User ID<input type="number" name="user_id" min="1" value="{{ user_id }}"></label>
+    <label>Message<textarea name="message" required>{{ message_text }}</textarea></label>
+    <button type="submit">Ask</button>
+  </form>
+
+  <section class="panel">
+    <h2>Response</h2>
+    {% if response %}
+      <p class="assistant-response">{{ response }}</p>
+      {% if sources %}
+        <h3>Sources</h3>
+        <div class="source-list">
+          {% for source in sources %}
+            <span class="badge neutral">{{ source }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      <p class="muted">Submit a question to see the generated response and source files.</p>
+    {% endif %}
+  </section>
+</section>
+
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">In-Memory Runtime Data</p>
+      <h2>Chat History</h2>
+    </div>
+  </div>
+  {% if history %}
+    <div class="card-list">
+      {% for item in history %}
+        <article class="record-card">
+          <div class="record-top">
+            <h3>Conversation {{ item.id }}</h3>
+            <span class="badge neutral">User {{ item.user_id or "None" }}</span>
+          </div>
+          <p><strong>Question:</strong> {{ item.user_message }}</p>
+          <p class="muted">{{ item.assistant_response }}</p>
+          <div class="source-list">
+            {% for source in item.sources %}
+              <span class="badge neutral">{{ source }}</span>
+            {% endfor %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-state">No assistant history is available in this service process yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

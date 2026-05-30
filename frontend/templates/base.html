@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Lab Equipment Marketplace{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="nav-wrap">
+        <a class="brand" href="/">Lab Equipment Marketplace</a>
+        <nav class="nav" aria-label="Primary">
+          <a class="{% if active_page == 'home' %}active{% endif %}" href="/">Dashboard</a>
+          <a class="{% if active_page == 'auth' %}active{% endif %}" href="/auth">Auth</a>
+          <a class="{% if active_page == 'equipment' %}active{% endif %}" href="/equipment">Equipment</a>
+          <a class="{% if active_page == 'bookings' %}active{% endif %}" href="/bookings">Bookings</a>
+          <a class="{% if active_page == 'admin_bookings' %}active{% endif %}" href="/admin/bookings">Admin</a>
+          <a class="{% if active_page == 'assistant' %}active{% endif %}" href="/assistant">Assistant</a>
+          <a class="{% if active_page == 'notifications' %}active{% endif %}" href="/notifications">Notifications</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page">
+      {% if message %}
+        <p class="alert info">{{ message }}</p>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

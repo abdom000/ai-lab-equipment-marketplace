@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications | Lab Equipment Marketplace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Notification Service</p>
+    <h1>Notifications</h1>
+    <p class="muted">This MVP stores notification records and statuses. It does not send real email.</p>
+  </div>
+</div>
+
+{% if error %}<p class="alert error">{{ error }}</p>{% endif %}
+
+<section class="grid two-panels">
+  <form class="panel" method="post" action="/notifications">
+    <h2>Create Notification Record</h2>
+    <div class="two-col">
+      <label>User ID<input type="number" name="user_id" min="1" required value="{{ selected_user_id }}"></label>
+      <label>Booking ID<input type="number" name="booking_id" min="0" value="1"></label>
+    </div>
+    <label>Type
+      <select name="type">
+        {% for item_type in types %}
+          <option value="{{ item_type }}">{{ item_type }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Recipient email<input type="email" name="recipient_email" required value="ada@example.com"></label>
+    <label>Subject<input name="subject" required value="Booking created"></label>
+    <label>Body<textarea name="body" required>Your booking request was created successfully.</textarea></label>
+    <button type="submit">Create Notification</button>
+  </form>
+
+  <div class="stack">
+    <form class="panel" method="get" action="/notifications">
+      <h2>Load By User</h2>
+      <label>User ID<input type="number" name="user_id" min="1" value="{{ selected_user_id }}" required></label>
+      <button type="submit">Load Notifications</button>
+    </form>
+    <form class="panel" method="get" action="/notifications">
+      <h2>Lookup By ID</h2>
+      <label>Notification ID<input type="number" name="notification_id" min="1" value="{{ selected_notification_id }}"></label>
+      <button type="submit">Load Notification</button>
+    </form>
+  </div>
+</section>
+
+{% if notification %}
+  <section class="section">
+    <article class="record-card highlight-card">
+      <div class="record-top">
+        <h2>Notification {{ notification.id }}</h2>
+        <span class="badge status-{{ notification.status }}">{{ notification.status }}</span>
+      </div>
+      <p class="muted">{{ notification.type }} · {{ notification.recipient_email }}</p>
+      <p>{{ notification.subject }}</p>
+      <p>{{ notification.body }}</p>
+      <p class="small">Sent at: {{ notification.sent_at or "Not sent" }}</p>
+    </article>
+  </section>
+{% endif %}
+
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">User Records</p>
+      <h2>Notifications</h2>
+    </div>
+  </div>
+
+  {% if notifications %}
+    <div class="card-list">
+      {% for item in notifications %}
+        <article class="record-card">
+          <div class="record-top">
+            <div>
+              <h3>{{ item.subject }}</h3>
+              <p class="muted">ID {{ item.id }} · {{ item.type }} · {{ item.recipient_email }}</p>
+            </div>
+            <span class="badge status-{{ item.status }}">{{ item.status }}</span>
+          </div>
+          <p>{{ item.body }}</p>
+          <p class="small">Booking ID: {{ item.booking_id or "None" }} · Sent at: {{ item.sent_at or "Not sent" }}</p>
+          <div class="button-row">
+            <form method="post" action="/notifications/{{ item.id }}/status">
+              <input type="hidden" name="status" value="sent">
+              <input type="hidden" name="user_id" value="{{ selected_user_id }}">
+              <button type="submit">Mark Sent</button>
+            </form>
+            <form method="post" action="/notifications/{{ item.id }}/status">
+              <input type="hidden" name="status" value="failed">
+              <input type="hidden" name="user_id" value="{{ selected_user_id }}">
+              <button class="danger" type="submit">Mark Failed</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-state">Load a user ID to view notification records.</p>
+  {% endif %}
+</section>
+{% endblock %}

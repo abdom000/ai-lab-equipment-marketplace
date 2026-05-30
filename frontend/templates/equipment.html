@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Equipment | Lab Equipment Marketplace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Equipment Service</p>
+    <h1>Equipment Catalog</h1>
+    <p class="muted">List, search, filter, create, update, and delete equipment records.</p>
+  </div>
+</div>
+
+{% if error %}<p class="alert error">{{ error }}</p>{% endif %}
+
+<section class="grid two-panels">
+  <form class="panel" method="get" action="/equipment">
+    <h2>Find Equipment</h2>
+    <label>Search
+      <input name="q" value="{{ search_query }}" placeholder="PCR, microscope, centrifuge">
+    </label>
+    <div class="two-col">
+      <label>Category
+        <input name="category" value="{{ selected_category }}" placeholder="Molecular Biology">
+      </label>
+      <label>Status
+        <select name="status">
+          <option value="">Any status</option>
+          {% for item_status in statuses %}
+            <option value="{{ item_status }}" {% if selected_status == item_status %}selected{% endif %}>{{ item_status }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="button-row">
+      <button type="submit">Apply</button>
+      <a class="button secondary" href="/equipment">Reset</a>
+    </div>
+  </form>
+
+  <form class="panel" method="post" action="/equipment">
+    <h2>Create Equipment</h2>
+    <label>Name<input name="name" required value="PCR Machine"></label>
+    <label>Category<input name="category" required value="Molecular Biology"></label>
+    <label>Description<textarea name="description" required>Thermal cycler for PCR amplification.</textarea></label>
+    <div class="two-col">
+      <label>Status
+        <select name="status">
+          {% for item_status in statuses %}
+            <option value="{{ item_status }}" {% if item_status == "available" %}selected{% endif %}>{{ item_status }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Location<input name="location" value="Lab A"></label>
+    </div>
+    <label>Image URL<input name="image_url" placeholder="https://example.edu/equipment.jpg"></label>
+    <label>Usage rules<textarea name="usage_rules">Book at least 24 hours in advance.</textarea></label>
+    <button type="submit">Create Equipment</button>
+  </form>
+</section>
+
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Catalog Records</p>
+      <h2>Equipment</h2>
+    </div>
+  </div>
+
+  {% if equipment %}
+    <div class="card-list">
+      {% for item in equipment %}
+        <article class="record-card">
+          <div class="record-top">
+            <div>
+              <h3>{{ item.name }}</h3>
+              <p class="muted">ID {{ item.id }} · {{ item.category }} · {{ item.location or "No location" }}</p>
+            </div>
+            <span class="badge status-{{ item.status }}">{{ item.status }}</span>
+          </div>
+          <p>{{ item.description }}</p>
+          {% if item.usage_rules %}<p class="small"><strong>Usage rules:</strong> {{ item.usage_rules }}</p>{% endif %}
+
+          <form class="inline-edit" method="post" action="/equipment/{{ item.id }}/update">
+            <input name="name" value="{{ item.name }}" aria-label="Name">
+            <input name="category" value="{{ item.category }}" aria-label="Category">
+            <select name="status" aria-label="Status">
+              {% for item_status in statuses %}
+                <option value="{{ item_status }}" {% if item.status == item_status %}selected{% endif %}>{{ item_status }}</option>
+              {% endfor %}
+            </select>
+            <input name="location" value="{{ item.location or '' }}" aria-label="Location">
+            <textarea name="description" aria-label="Description">{{ item.description }}</textarea>
+            <textarea name="usage_rules" aria-label="Usage rules">{{ item.usage_rules or '' }}</textarea>
+            <input name="image_url" value="{{ item.image_url or '' }}" aria-label="Image URL" placeholder="Image URL">
+            <button type="submit">Update</button>
+          </form>
+
+          <form method="post" action="/equipment/{{ item.id }}/delete">
+            <button class="danger" type="submit">Delete Equipment</button>
+          </form>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-state">No equipment records matched the current query.</p>
+  {% endif %}
+</section>
+{% endblock %}

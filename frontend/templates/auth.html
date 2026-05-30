@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Auth | Lab Equipment Marketplace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">User Service</p>
+    <h1>Authentication</h1>
+    <p class="muted">Register users, log in, and load the current profile through the gateway.</p>
+  </div>
+  {% if has_token %}
+    <div class="token-panel">
+      <span class="label">Session token</span>
+      <code>{{ token_preview }}</code>
+      <form method="post" action="/auth/logout">
+        <button class="button secondary" type="submit">Log out</button>
+      </form>
+    </div>
+  {% endif %}
+</div>
+
+{% if current_user_error %}<p class="alert error">{{ current_user_error }}</p>{% endif %}
+
+<section class="split">
+  <div class="stack">
+    <form class="panel" method="post" action="/auth/register">
+      <h2>Register User</h2>
+      <label>Full name<input name="full_name" required value="Ada Lovelace"></label>
+      <label>Email<input type="email" name="email" required value="ada@example.com"></label>
+      <label>Password<input type="password" name="password" required value="strong-password"></label>
+      <label>Role
+        <select name="role">
+          {% for role in roles %}
+            <option value="{{ role }}">{{ role }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">Register</button>
+    </form>
+
+    <form class="panel" method="post" action="/auth/login">
+      <h2>Login</h2>
+      <label>Email<input type="email" name="email" required value="ada@example.com"></label>
+      <label>Password<input type="password" name="password" required value="strong-password"></label>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+
+  <section class="panel">
+    <div class="record-top">
+      <h2>Current User</h2>
+      <form method="post" action="/auth/current">
+        <button type="submit">Load Current User</button>
+      </form>
+    </div>
+    {% if current_user %}
+      <dl class="details">
+        <dt>ID</dt><dd>{{ current_user.id }}</dd>
+        <dt>Name</dt><dd>{{ current_user.full_name }}</dd>
+        <dt>Email</dt><dd>{{ current_user.email }}</dd>
+        <dt>Role</dt><dd><span class="badge neutral">{{ current_user.role }}</span></dd>
+        <dt>Created</dt><dd>{{ current_user.created_at }}</dd>
+      </dl>
+    {% elif has_token %}
+      <p class="muted">A token is stored in an HTTP-only browser cookie. Use the button above to call <code>GET /api/users/me</code>.</p>
+    {% else %}
+      <p class="muted">Log in first, then load the current user profile.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}
